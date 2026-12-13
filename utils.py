@@ -463,7 +463,7 @@ def get_day(args, day_num: int | None) -> int | None:
     else:
         if len(args) >= 1:
             try:
-                day_num = int(args[1])
+                day_num = int(args[0])
             except ValueError:
                 logger.error('Please provide a valid day number.')
                 return None
@@ -474,7 +474,7 @@ def get_day(args, day_num: int | None) -> int | None:
             else:
                 logger.error('🗓️ Not December! Please specify a day manually.')
                 return None
-    if day_num in range(1, 25):
+    if day_num in range(1, 26):
         return day_num
     else:
         logger.error('🗓️ Day not in range! Please specify a day manually.')
