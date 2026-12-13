@@ -10,6 +10,19 @@ This repo contains my solutions for Advent of Code - https://adventofcode.com/
 - Install the dependencies (once, into the shared venv): `.venv/bin/python -m pip install -r requirements.txt`
 - The aocd token must be set in `~/.config/aocd_token`.
 
+## Updating `shared`
+
+`shared/` is a git submodule pinned to a fixed commit of
+[advent-of-code-shared](https://github.com/MyNameIs-13/advent-of-code-shared).
+Changes pushed there (fixes, new helpers) only show up here after pulling them in.
+Editors like Zed have no UI for this, so run it in a terminal:
+
+```sh
+git submodule update --remote shared
+git add shared
+git commit -m "Update shared"
+```
+
 ## Creating / running a day
 
 ```sh
