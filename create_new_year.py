@@ -103,7 +103,7 @@ def __create_new_year(year: int, initialize_git: bool = True) -> None:
 if __name__ == '__main__':
     init_git = True
     year_num = None
-    year_num = 2025  # year overwrite
+    # year_num = 2025  # year overwrite (uncomment to force a year; ignores CLI args)
     if year_num:
         pass
     else:
