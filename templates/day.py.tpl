@@ -5,7 +5,7 @@ from shared import utils
 from shared.logger import logger
 
 # Run mode overrides; defaults are defined in utils.run_day
-OVERRIDES = dict(
+OVERRIDES = dict(  # noqa: C408
     example_data=True,
     # submit_solution=False,
     debug=True,
