@@ -40,5 +40,5 @@ Contains centralized AoC Year generator and a shared library which is used as su
 - Communication with AoC website based on https://github.com/wimglenn/advent-of-code-data
 - token must be set in `~/.config/aocd_token` https://github.com/wimglenn/advent-of-code-wim/issues/1
 - provides helper functions to solve puzzles faster i.e.:
-  - template for each daily puzzle which can be create with create_new_day.py (shared) or run_or_create_day.py (aoc)
+  - template for each daily puzzle, created and run with `aoc/run_or_create_day.py` (see the generated README of a year repo: `templates/README.md.tpl`)
   - for more have a look to the templates/day.py.tpl and utils.py

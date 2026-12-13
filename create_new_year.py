@@ -40,22 +40,18 @@ def __create_new_year(year: int, initialize_git: bool = True) -> None:
         (aoc_dir / '__init__.py').touch()
         (aoc_dir / 'days' / '__init__.py').touch()
 
-        # Load and write run_or_create_day.py from template
-        template_file = shared_repo_parent_dir / 'advent-of-code-shared' / 'templates' / 'run_or_create_day.py.tpl'
-        if not template_file.exists():
-            raise FileNotFoundError(f'Missing template file: {template_file}')
-        template_content = template_file.read_text()
-        (aoc_dir / 'run_or_create_day.py').write_text(template_content)
+        # Load and write run_or_create_day.py and README.md from templates
+        templates_dir = shared_repo_parent_dir / 'advent-of-code-shared' / 'templates'
+        run_template = templates_dir / 'run_or_create_day.py.tpl'
+        readme_template = templates_dir / 'README.md.tpl'
+        for template_file in (run_template, readme_template):
+            if not template_file.exists():
+                raise FileNotFoundError(f'Missing template file: {template_file}')
+        (aoc_dir / 'run_or_create_day.py').write_text(run_template.read_text())
+        readme_content = readme_template.read_text().format(year=year, shared_venv=shared_venv)
+        (new_aoc_repo_dir / 'README.md').write_text(readme_content)
 
-        # Write README.md and .gitignore
-        readme_text = [
-            f'# Advent of Code {year}\n',
-            'This repo contains my solutions for Advent of Code - https://adventofcode.com/\n',
-            '## Interpreter\n',
-            f'- This project uses shared venv at: {shared_venv}',
-            '- Open this folder in PyCharm, then select the shared interpreter if symlink has not been created.'
-        ]
-        (new_aoc_repo_dir / 'README.md').write_text('\n'.join(readme_text))
+        # Write .gitignore and requirements.txt
         (new_aoc_repo_dir / '.gitignore').write_text('.idea/\n__pycache__/\ninputs/\n.venv/\n.venv\n')
         (new_aoc_repo_dir / 'requirements.txt').write_text('advent-of-code-data==2.1.0')
 
