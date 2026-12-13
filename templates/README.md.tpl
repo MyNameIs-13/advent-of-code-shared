@@ -36,10 +36,10 @@ git commit -m "Update shared"
 ## The day file
 
 - Only `solve_part_a` and `solve_part_b` need editing; `main()` is boilerplate.
-- The `# HACK: Overwrites` block toggles the run mode:
-    - `EXAMPLE_DATA`: use the puzzle's example input instead of the real input
-    - `SUBMIT`: submit the answers to adventofcode.com
-    - `logger.setLevel(logging.DEBUG)`: debug logging
-  A new file starts with example data and debug logging on.
+- The `OVERRIDES` dict toggles the run mode; only list what differs from the defaults in `utils.run_day`:
+    - `example_data=True`: use the puzzle's example input instead of the real input
+    - `submit_solution=False`: don't submit the answers to adventofcode.com
+    - `debug=True`: debug logging (also prevents submitting)
+  A new file starts with example data and debug logging on; comment those lines out to run and submit for real.
 - Part B only runs once part A returns a result.
 - The puzzle input is fetched by aocd.

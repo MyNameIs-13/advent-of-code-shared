@@ -1,20 +1,15 @@
 #!/usr/bin/env python3
-import logging
 from typing import Any
-
-from aocd.models import Puzzle
 
 from shared import utils
 from shared.logger import logger
 
-logger.setLevel(logging.INFO)
-EXAMPLE_DATA = False
-SUBMIT = True
-
-# HACK: Overwrites
-# SUBMIT = False
-logger.setLevel(logging.DEBUG)
-EXAMPLE_DATA = True
+# Run mode overrides; defaults are defined in utils.run_day
+OVERRIDES = dict(
+    example_data=True,
+    # submit_solution=False,
+    debug=True,
+)
 
 
 def solve_part_a(input_data: str) -> Any:
@@ -35,19 +30,11 @@ def solve_part_b(input_data: str) -> Any:
 
 def main() -> None:
     """
-    Execute the solve functions for each part and submit the solution for the specified year and day
+    Solve both parts and submit the solutions for the specified year and day
     This is part of the template and does not need to be changed
     """
-    year = {year}
-    day = {day}
-    logger.info('🎄 Running puzzle day {day:02}...')
-    puzzle = Puzzle(year=year, day=day)
+    utils.run_day({year}, {day}, solve_part_a, solve_part_b, **OVERRIDES)
 
-    part_a_solution = utils.solve_puzzle_part(puzzle, solve_part_a, 'a', example_data=EXAMPLE_DATA, submit_solution=SUBMIT)
-    if part_a_solution is not None and part_a_solution != 'None':
-        utils.solve_puzzle_part(puzzle, solve_part_b, 'b', example_data=EXAMPLE_DATA, submit_solution=SUBMIT)
-
-    return None
 
 if __name__ == '__main__':
     main()

@@ -435,6 +435,28 @@ def solve_puzzle_part(puzzle: Puzzle, solver_func: Callable, part: Literal['a', 
     return solution
 
 
+def run_day(year: int, day: int, solve_part_a: Callable, solve_part_b: Callable, *, example_data: bool = False, submit_solution: bool = True, debug: bool = False) -> None:
+    """
+    Solve both parts of a puzzle; part b only runs once part a returned a solution
+
+    :param year: puzzle year
+    :param day: puzzle day
+    :param solve_part_a: solver function for part a
+    :param solve_part_b: solver function for part b
+    :param example_data: use the puzzle's example input instead of the real input
+    :param submit_solution: submit the answers to adventofcode.com
+    :param debug: enable debug logging; also prevents submitting
+    :return: Nothing
+    """
+    logger.setLevel(logging.DEBUG if debug else logging.INFO)
+    logger.info(f'🎄 Running puzzle day {day:02}...')
+    puzzle = Puzzle(year=year, day=day)
+
+    part_a_solution = solve_puzzle_part(puzzle, solve_part_a, 'a', example_data=example_data, submit_solution=submit_solution)
+    if part_a_solution is not None and part_a_solution != 'None':
+        solve_puzzle_part(puzzle, solve_part_b, 'b', example_data=example_data, submit_solution=submit_solution)
+
+
 def input_data_to_list(input_data: str, splitter: str = '\n') -> list:
     """
     Format the input_data into a list.
