@@ -48,6 +48,7 @@ def __create_new_year(year: int, initialize_git: bool = True) -> None:
             if not template_file.exists():
                 raise FileNotFoundError(f'Missing template file: {template_file}')
         (aoc_dir / 'run_or_create_day.py').write_text(run_template.read_text())
+        (aoc_dir / 'run_or_create_day.py').chmod(0o755)
         readme_content = readme_template.read_text().format(year=year, shared_venv=shared_venv)
         (new_aoc_repo_dir / 'README.md').write_text(readme_content)
 
