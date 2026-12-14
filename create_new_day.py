@@ -1,5 +1,4 @@
 #!/usr/bin/env python3
-import subprocess
 import sys
 from pathlib import Path
 from shared.logger import logger
@@ -25,7 +24,6 @@ def create_day(day: int) -> None:
     year = int(aoc_repo_dir.name.split('-')[-1])
     day_content = template_file.read_text().format(day=day, year=year)
     day_file.write_text(day_content)
-    subprocess.run(['git', 'add', day_file], cwd=aoc_repo_dir, check=True)
     logger.info(f'Created day script: {day_file}')
     return None
 
