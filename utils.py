@@ -26,6 +26,16 @@ class Point:
         """Add two Point instances by summing their coordinates."""
         return Point(y=self.y + other.y, x=self.x + other.x)
 
+    def __sub__(self, other: Point) -> Point:
+        """Subtract another Point's coordinates from this one."""
+        return Point(y=self.y - other.y, x=self.x - other.x)
+
+    def __mul__(self, k: int) -> Point:
+        """Scale a Point (e.g. a direction) by an integer."""
+        return Point(y=self.y * k, x=self.x * k)
+
+    __rmul__ = __mul__
+
 
 DIRECTIONS = {
     # dy , dx
