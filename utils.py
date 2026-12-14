@@ -10,7 +10,6 @@ from time import time_ns
 from typing import Any, Callable, Literal
 
 from aocd.models import Puzzle
-
 from shared.logger import logger
 
 
@@ -22,7 +21,7 @@ class Point:
     def __iter__(self):
         yield self.y
         yield self.x
-    
+
     def __add__(self, other: Point) -> Point:
         """Add two Point instances by summing their coordinates."""
         return Point(y=self.y + other.y, x=self.x + other.x)
@@ -99,7 +98,7 @@ class Grid:
         for y, row in enumerate(self.grid):
             for x, value in enumerate(row):
                 yield Point(y, x), value
-    
+
     def __getitem__(self, p: Point) -> str | None:
         """
         Retrieve the parsed value at the given Point in the Grid.
@@ -110,29 +109,29 @@ class Grid:
         if self.in_bounds(p):
             return self.grid[p.y][p.x]
         return None
-        
+
     def __setitem__(self, p: Point, value):
         """
         Set the value at the given Point in the Grid.
-    
+
         :param p: A Point instance with `y` and `x` attributes.
         :param value: The value to set at (p.y, p.x).
         """
         if self.in_bounds(p):
-            self.grid[p.y][p.x] = value      
-     
+            self.grid[p.y][p.x] = value
+
     def __repr__(self):
         """
         Return a human-readable string representation of the grid.
         """
         return f"Grid:\n{self.to_string()}"
-        
+
     def to_string(self) -> str:
         """
         Return a string representation of the grid, suitable for logging or printing.
         """
         if not self.grid:
-            return ""        
+            return ""
         return '\n'.join(''.join(map(str, row)) for row in self.grid)
 
     def copy(self):
@@ -186,28 +185,29 @@ class Grid:
                 neighbors.add(neighbor)
         return neighbors
 
+
 class Graph:
     def __init__(self):
         self._graph = {}
         self._count_paths_predecessors: dict = {}
         self._count_paths_bitmask_for_node_function = None
-        
+
     @property
     def graph(self) -> dict:
         return self._graph
-                
+
     def add_connection(self, from_node: Any, to_node: Any, weight: int) -> None:
         Graph.add_edge(self._graph, from_node, to_node, weight)
-        
+
     def compute_shortest_paths(self, start_node: Any, destination_node: Any, return_all_paths: bool = False) -> tuple[list[list], int | None]:
         return Graph.get_shortest_paths(self._graph, start_node, destination_node, return_all_paths)
-    
+
     def count_shortest_paths(self, start_node: Any, destination_node: Any, bitmask_goal: int = 0, bitmask: int = 0, bitmask_for_node_function: Callable | None = None) -> int:
         _, predecessors = Graph._do_dijkstra(self._graph, start_node, return_all_paths=True)
         self._count_paths_predecessors = predecessors
         self._count_paths_bitmask_for_node_function = bitmask_for_node_function
         return self._count_paths_from_start_to_end(start_node, destination_node, bitmask_goal, bitmask)
-    
+
     @lru_cache(maxsize=None)
     def _count_paths_from_start_to_end(self, start_node: Any, destination_node: Any, bitmask_goal: int, bitmask: int) -> int:
         if destination_node == start_node and bitmask == bitmask_goal:
@@ -222,25 +222,24 @@ class Graph:
         if not _predecessors:
             return 0
         return sum(self._count_paths_from_start_to_end(start_node, p, bitmask_goal, bitmask) for p in _predecessors)
-        
+
     @staticmethod
     def add_edge(graph: dict, from_node: Any, to_node: Any, weight: int) -> None:
         graph.setdefault(from_node, {}) # Ensure from_node has an entry in the graph
         graph[from_node][to_node] = weight # Add/update the edge to to_node with its weight
-        return None
-    
+
     @staticmethod
     def get_shortest_paths(graph: dict, start_node: Any, destination_node: Any, return_all_paths: bool = False) -> tuple[list[list], int | None]:
         """
         Finds all shortest paths from the `start_node` to any graph node matching the `destination_node` in the grid. It leverages
         Dijkstra's algorithm and a backtracking step.
-    
+
         Args:
             graph: The graph (adjacency list) containing all nodes.
             start_node: The initial node.
             destination_node: The target node (destination grid location).
             return_all_paths: when enabled, all shortest paths are returned (heavyly impacts performance) instead of just one.
-    
+
         Returns:
             A tuple containing:
                 - all_paths: A list of lists, where each inner list represents one
@@ -251,27 +250,27 @@ class Graph:
         # First, run Dijkstra's to get the shortest path costs to all nodes
         # and a record of all predecessors that lead to those shortest paths.
         path_costs_for_each_node, predecessors = Graph._do_dijkstra(graph, start_node, return_all_paths=return_all_paths)
-    
+
         # Filter for all nodes that are at the `destination_node` location and map them to their costs.
         end_nodes_to_cost_dict = {node: cost for node, cost in path_costs_for_each_node.items() if node == destination_node}
         # If no paths were found to the destination_node, or the lowest cost is still infinity, return empty.
         if not end_nodes_to_cost_dict or min(end_nodes_to_cost_dict.values()) == float('inf'):
             return [], None  # No path found
-    
+
         lowest_cost = min(end_nodes_to_cost_dict.values())
         # Identify all specific end nodes that achieve this `lowest_cost`.
         # In this implementation there is only one, but there might be multiple such nodes if arriving at the destination_node from different
         # directions results in the same minimum total cost.
         end_nodes = [node for node, cost in end_nodes_to_cost_dict.items() if cost == lowest_cost]
-    
+
         all_paths = []
-    
+
         # For each identified `destination_node`, reconstruct all paths back to the `start_node`.
         for end_node in end_nodes:
             Graph._backtrack([end_node], all_paths, start_node, predecessors)
-    
+
         return all_paths, lowest_cost
-        
+
     @staticmethod
     def _do_dijkstra(graph: dict, start_node: Any, return_all_paths: bool = False) -> tuple[dict, dict]:
         """
@@ -279,13 +278,13 @@ class Graph:
         from a `start_node` to all other reachable nodes in a graph.
         It also records all predecessors for each node, allowing for reconstruction
         of multiple shortest paths if they exist.
-    
+
         Args:
             graph: The adjacency list representation of the graph.
                    {node: {neighbor_node: weight}}.
             start_node: The starting node for Dijkstra's algorithm.
             return_all_paths: option to enable the search of all shortest paths
-    
+
         Returns:
             A tuple containing:
                 - path_costs_for_each_node: A dictionary mapping each node to its
@@ -297,28 +296,28 @@ class Graph:
         path_costs_for_each_node = {start_node: 0}
         # Initialize predecessors: empty list for start_node.
         predecessors: dict[Any, list] = {start_node: []}
-    
+
         # Initialize a min-priority queue with the start node and its cost.
         # The heap stores tuples of (cost, node).
         priority_queue = [(0, start_node)]
         heapify(priority_queue)
-    
+
         while priority_queue:  # Continue as long as there are nodes to process
             current_weight, current_node = heappop(priority_queue)
-    
+
             # If we've already found a shorter path to `current_node`, skip this (stale) entry.
             if current_weight > path_costs_for_each_node.get(current_node, float('inf')):
                 continue
-    
+
             # If the current node has no outgoing edges, it's a dead end in the graph, skip.
             if current_node not in graph:
                 continue
-    
+
             # Explore all neighbors of the current node.
             for neighbor, weight in graph.get(current_node, {}).items():
                 # Calculate the total cost to reach the `neighbor` through `current_node`.
                 tentative_cost = current_weight + weight
-    
+
                 # If this path offers a shorter cost to `neighbor` than previously known:
                 if tentative_cost < path_costs_for_each_node.get(neighbor, float('inf')):
                     path_costs_for_each_node[neighbor] = tentative_cost # Update the shortest cost
@@ -327,15 +326,15 @@ class Graph:
                 # If this path offers an equally short cost:
                 elif return_all_paths and tentative_cost == path_costs_for_each_node.get(neighbor, float('inf')):
                     predecessors.setdefault(neighbor, []).append(current_node) # Add current_node as an alternative predecessor
-    
+
         return path_costs_for_each_node, predecessors
-            
+
     @staticmethod
     def _backtrack(current_path: list, all_paths: list, start_node: Any, predecessors: dict):
         """
         Recursively reconstructs all shortest paths from an `destination_node` back to the
         `start_node` using the `predecessors` dictionary generated by Dijkstra's algorithm.
-    
+
         Args:
             current_path: The path being built during the current recursive call.
                           It starts with the `destination_node` and grows backward.
@@ -348,14 +347,14 @@ class Graph:
         if last_visited_node == start_node:
             all_paths.append(current_path) # Base case: If we reached the start node, a full path is found.
             return
-    
+
         if last_visited_node not in predecessors: # Safety check: If a node has no predecessors, it's an isolated part or error.
             return
-    
+
         # For each predecessor of the `last_visited_node`, recursively call backtrack to extend the path.
         for predecessor in predecessors[last_visited_node]:
             Graph._backtrack([predecessor] + current_path, all_paths, start_node, predecessors)
-    
+
 
 def __get_input_data(puzzle: Puzzle, example_data: bool = False, part_b: bool = False) -> str:
     """
@@ -509,6 +508,7 @@ def flatten_list(list_to_flatten: list) -> list:
 #
 # DEPRECATED
 #
+
 
 def get_grid(input_data: str) -> list:
     """
